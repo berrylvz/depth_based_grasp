@@ -1,0 +1,52 @@
+nodes: 
+  - id: controller
+    path: controller.py
+    inputs:
+      finish: grasp/finish
+      bottle_not_found: detector/bottle_not_found
+    outputs:
+      - bottle_id
+
+  - id: realsense
+    path: realsense.py
+    inputs:
+      tick: dora/timer/millis/50
+      request: detector/request
+      deproject: detector/deproject
+    outputs:
+      - img
+      - response
+      - XYZ
+    
+  - id: detector
+    path: detector.py
+    inputs:
+      response: realsense/response
+      bottle_id: controller/bottle_id
+      XYZ: realsense/XYZ
+    outputs:
+      - bottle_pos
+      - request
+      - bottle_not_found
+      - deproject
+
+  - id: grasp
+    path: grasp.py
+    inputs:
+      bottle_pos: detector/bottle_pos
+    outputs:
+      - finish
+  
+  - id: camera
+    path: camera.py
+    inputs:
+      tick: dora/timer/millis/50
+    outputs:
+      - img
+  
+  - id: visualization
+    path: visualization.py
+    inputs:
+      img1: realsense/img
+      img2: camera/img
+      
